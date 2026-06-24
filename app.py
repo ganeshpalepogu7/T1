@@ -55,19 +55,13 @@ def load_resources():
             stats_data = json.load(f)
             
     # 4. Cache Train Data for Random Movies
-    if os.path.exists(TRAIN_DATA_PATH):
+    random_movies_path = os.path.join(MODELS_DIR, "random_movies.json")
+    if os.path.exists(random_movies_path):
         try:
-            # We only read description, title, and genre
-            df = pd.read_csv(
-                TRAIN_DATA_PATH,
-                sep=" ::: ",
-                names=["ID", "TITLE", "GENRE", "DESCRIPTION"],
-                engine="python"
-            )
-            df.dropna(subset=["TITLE", "GENRE", "DESCRIPTION"], inplace=True)
-            train_data_cache = df.to_dict(orient="records")
+            with open(random_movies_path, "r") as f:
+                train_data_cache = json.load(f)
         except Exception as e:
-            print(f"Error loading train data cache: {e}")
+            print(f"Error loading random movies cache: {e}")
 
 # Helper to check if models are loaded
 def check_models_loaded():
