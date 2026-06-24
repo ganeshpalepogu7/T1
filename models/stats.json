@@ -1,0 +1,87 @@
+{
+    "dataset": {
+        "train_samples": 2110,
+        "test_samples": 3670,
+        "genres": [
+            "drama",
+            "thriller",
+            "adult",
+            "documentary",
+            "comedy",
+            "crime",
+            "reality-tv",
+            "horror",
+            "sport",
+            "animation",
+            "action",
+            "fantasy",
+            "short",
+            "sci-fi",
+            "music",
+            "adventure",
+            "talk-show",
+            "western",
+            "family",
+            "mystery",
+            "history",
+            "news",
+            "biography",
+            "romance",
+            "game-show",
+            "musical",
+            "war"
+        ],
+        "genre_counts": {
+            "drama": 522,
+            "documentary": 492,
+            "comedy": 284,
+            "short": 193,
+            "thriller": 82,
+            "horror": 80,
+            "action": 55,
+            "reality-tv": 47,
+            "western": 40,
+            "adult": 35,
+            "sci-fi": 34,
+            "family": 34,
+            "adventure": 29,
+            "music": 27,
+            "romance": 23,
+            "crime": 18,
+            "biography": 18,
+            "animation": 17,
+            "sport": 13,
+            "talk-show": 13,
+            "fantasy": 12,
+            "mystery": 11,
+            "history": 9,
+            "game-show": 7,
+            "news": 6,
+            "musical": 5,
+            "war": 4
+        }
+    },
+    "models": {
+        "lr": {
+            "name": "Logistic Regression",
+            "accuracy": 0.4476839237057221,
+            "precision": 0.0782520912316704,
+            "recall": 0.07026551268370013,
+            "f1_score": 0.053771762440147974
+        },
+        "nb": {
+            "name": "Multinomial Naive Bayes",
+            "accuracy": 0.4547683923705722,
+            "precision": 0.1751410114344085,
+            "recall": 0.07712789427998963,
+            "f1_score": 0.06659152896438374
+        },
+        "svm": {
+            "name": "Linear SVM",
+            "accuracy": 0.49182561307901906,
+            "precision": 0.3336622766197816,
+            "recall": 0.13478232597180775,
+            "f1_score": 0.15435753609038494
+        }
+    }
+}
