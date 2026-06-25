@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CineGenre AI - Movie Genre Classifier</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Custom Style -->
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="glow-bg"></div>
+    <div class="glow-bg-secondary"></div>
+    
+    <header class="app-header">
+        <div class="container header-container">
+            <div class="logo-area">
+                <i class="fa-solid fa-clapperboard logo-icon"></i>
+                <h1 class="logo-text">CineGenre<span>AI</span></h1>
+            </div>
+            
+            <nav class="main-nav" id="main-navigation">
+                <button class="nav-tab active" id="tab-predictor" data-target="predictor-section">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Predictor
+                </button>
+                <button class="nav-tab" id="tab-insights" data-target="insights-section">
+                    <i class="fa-solid fa-chart-line"></i> Insights & Analytics
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="app-main container">
+        <!-- PAGE 1: PREDICTOR -->
+        <section id="predictor-section" class="tab-content active">
+            <div class="grid-layout">
+                <!-- Left Card: Input Plot -->
+                <div class="card glass-card input-card">
+                    <div class="card-header">
+                        <h2><i class="fa-solid fa-pen-nib"></i> Analyze Movie Plot</h2>
+                        <p class="subtitle">Enter a movie's plot summary below and let CineGenre AI predict its genre instantly.</p>
+                    </div>
+                    
+                    <div class="card-body">
+                        <div class="form-group">
+                            <label for="plot-input">Plot Summary / Description</label>
+                            <textarea id="plot-input" placeholder="Type or paste the movie plot summary here... (e.g., A young wizard learns he has magical powers on his eleventh birthday and is sent to a school of witchcraft...)" required></textarea>
+                        </div>
+                        
+                        <div class="controls-row">
+                            <div class="form-group model-select-group">
+                                <label for="model-select">Classifier Model</label>
+                                <div class="select-wrapper">
+                                    <select id="model-select">
+                                        <option value="lr">Logistic Regression (Balanced & Fast)</option>
+                                        <option value="svm">Linear SVM (High Accuracy)</option>
+                                        <option value="nb">Multinomial Naive Bayes (Super Fast)</option>
+                                    </select>
+                                    <i class="fa-solid fa-chevron-down select-arrow"></i>
+                                </div>
+                            </div>
+                            
+                            <div class="action-buttons">
+                                <button id="btn-random" class="btn btn-secondary" title="Load a random movie plot from dataset">
+                                    <i class="fa-solid fa-shuffle"></i> Random Movie
+                                </button>
+                                <button id="btn-predict" class="btn btn-primary">
+                                    <span>Predict Genre</span> <i class="fa-solid fa-arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Card: Prediction Output -->
+                <div class="card glass-card output-card" id="output-card-container">
+                    <div class="placeholder-state" id="output-placeholder">
+                        <div class="placeholder-icon">
+                            <i class="fa-solid fa-film"></i>
+                        </div>
+                        <h3>Awaiting Input</h3>
+                        <p>Fill in a movie plot description on the left, select a machine learning classifier, and press predict to view the results.</p>
+                    </div>
+
+                    <div class="loading-state hidden" id="output-loading">
+                        <div class="loader">
+                            <div class="loader-ring"></div>
+                            <i class="fa-solid fa-clapperboard loader-center"></i>
+                        </div>
+                        <h3>Analyzing Text...</h3>
+                        <p>Cleaning vocabulary, vectorizing with TF-IDF, and running ML inference...</p>
+                    </div>
+
+                    <div class="results-state hidden" id="output-results">
+                        <div class="card-header">
+                            <h2><i class="fa-solid fa-ticket"></i> Prediction Result</h2>
+                        </div>
+                        <div class="genre-badge-container">
+                            <span class="genre-label">Predicted Genre</span>
+                            <div class="genre-badge" id="predicted-genre-text">DRAMA</div>
+                        </div>
+                        <div class="probability-chart-container">
+                            <h4>Confidence Distribution (Top 5)</h4>
+                            <div class="chart-wrapper">
+                                <canvas id="probabilityChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PAGE 2: INSIGHTS & ANALYTICS -->
+        <section id="insights-section" class="tab-content">
+            <!-- Summary Stats Counters -->
+            <div class="stats-counters-grid">
+                <div class="stat-counter glass-card">
+                    <div class="stat-icon"><i class="fa-solid fa-database"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="stat-train-samples">54,214</span>
+                        <span class="stat-label">Training Movies</span>
+                    </div>
+                </div>
+                <div class="stat-counter glass-card">
+                    <div class="stat-icon"><i class="fa-solid fa-circle-check"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="stat-test-samples">27,107</span>
+                        <span class="stat-label">Evaluation Movies</span>
+                    </div>
+                </div>
+                <div class="stat-counter glass-card">
+                    <div class="stat-icon"><i class="fa-solid fa-tags"></i></div>
+                    <div class="stat-info">
+                        <span class="stat-value" id="stat-genres-count">27</span>
+                        <span class="stat-label">Unique Genres</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dashboard Charts Grid -->
+            <div class="insights-grid">
+                <!-- Genre Distribution Chart -->
+                <div class="card glass-card chart-card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-chart-bar"></i> Genre Distribution in Dataset</h3>
+                        <p class="subtitle">Visualizing the number of movie plots available per genre in the training data.</p>
+                    </div>
+                    <div class="card-body chart-card-body">
+                        <div class="distribution-chart-wrapper">
+                            <canvas id="genreDistributionChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Model Comparison Chart -->
+                <div class="card glass-card chart-card">
+                    <div class="card-header">
+                        <h3><i class="fa-solid fa-square-poll-vertical"></i> Classifier Performance Comparison</h3>
+                        <p class="subtitle">Comparing Accuracy and Macro F1-Score of trained models on the test set.</p>
+                    </div>
+                    <div class="card-body chart-card-body">
+                        <div class="comparison-chart-wrapper">
+                            <canvas id="performanceComparisonChart"></canvas>
+                        </div>
+                        <div class="model-meta-info" id="model-meta-info-container">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Model Info Sheet -->
+            <div class="card glass-card info-sheet-card">
+                <div class="card-header">
+                    <h3><i class="fa-solid fa-gears"></i> Model Engineering Details</h3>
+                </div>
+                <div class="card-body info-sheet-grid">
+                    <div class="info-block">
+                        <h5>TF-IDF Vectorization</h5>
+                        <p>Plot summaries are preprocessed (lowercased, punctuation removed) and vectorised with a Term Frequency-Inverse Document Frequency (TF-IDF) representation. The vectorizer extracts the top <strong>15,000 unigram features</strong>, filtering out standard English stop words to capture distinctive thematic signals.</p>
+                    </div>
+                    <div class="info-block">
+                        <h5>Logistic Regression</h5>
+                        <p>Utilizes multi-class regression with L2 regularization. It serves as a fast baseline that scales well and assigns explicit probabilities across all genres by computing logits on the features.</p>
+                    </div>
+                    <div class="info-block">
+                        <h5>Linear SVM</h5>
+                        <p>Linear Support Vector Classification maximizes the margins between classes in the high-dimensional TF-IDF space. Since LinearSVC doesn't output probabilities directly, a Softmax transform is applied to its decision function boundaries for confidence rendering.</p>
+                    </div>
+                    <div class="info-block">
+                        <h5>Multinomial Naive Bayes</h5>
+                        <p>A probabilistic classifier based on Bayes' theorem, assuming independent text features. Known for its computational efficiency, it works exceptionally well as a quick baseline classifier for document categorization tasks.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="app-footer">
+        <div class="container footer-content">
+            <p>&copy; 2026 CineGenre AI. Built with Python, Flask, scikit-learn, and HTML5/CSS3.</p>
+        </div>
+    </footer>
+
+    <!-- Custom Logic -->
+    <script src="/static/app.js"></script>
+</body>
+</html>
